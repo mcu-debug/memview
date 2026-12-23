@@ -75,6 +75,9 @@ export class DualViewDoc {
     public displayName: string;
     public expr: string;
     public size: string;
+    // Last expressions that evaluated successfully; restored when an edit fails to evaluate
+    private goodExpr: string;
+    private goodSize: string;
     public endian: EndianType;
     public format: RowFormatType;
     public column: string;
@@ -107,6 +110,8 @@ export class DualViewDoc {
         this.displayName = info.displayName;
         this.expr = info.expr;
         this.size = info.size;
+        this.goodExpr = info.expr;
+        this.goodSize = info.size;
         this.endian = info.endian ?? 'little';
         this.format = info.format ?? '1-byte';
         this.column = info.column ?? '16';
@@ -255,7 +260,11 @@ export class DualViewDoc {
                 this.memory.markAllStale();
                 this.emitGlobalEvent(DualViewDocGlobalEventType.BaseAddress);
             }
-        } catch {}
+            this.goodExpr = this.expr;
+        } catch {
+            // Evaluation failed: keep the old address and show the expression that produced it
+            this.expr = this.goodExpr;
+        }
         this.startAddressStale = false;
         return Promise.resolve(this.startAddress);
     }
@@ -282,7 +291,10 @@ export class DualViewDoc {
                 this.memory.markAllStale();
                 this.emitGlobalEvent(DualViewDocGlobalEventType.BaseAddress);
             }
-        } catch {}
+            this.goodSize = this.size;
+        } catch {
+            this.size = this.goodSize;
+        }
         this.maxBytesStale = false;
         return Promise.resolve(this.maxBytes);
     }
