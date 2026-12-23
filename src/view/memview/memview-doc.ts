@@ -538,8 +538,9 @@ export class MemViewPanelProvider implements vscode.WebviewViewProvider, vscode.
                         const memCmd = (body as ICmdGetStartAddress);
                         if (doc) {
                             const oldAddr = doc.startAddress;
+                            const oldExpr = doc.expr;
                             doc.getStartAddress().then((v) => {
-                                if (oldAddr !== v) {
+                                if ((oldAddr !== v) || (oldExpr !== doc.expr)) {
                                     // Do it the lazy way for now.
                                     this.updateHtmlForInit();
                                 } else {
@@ -556,8 +557,9 @@ export class MemViewPanelProvider implements vscode.WebviewViewProvider, vscode.
                         const memCmd = (body as ICmdGetMaxBytes);
                         if (doc) {
                             const oldSize = doc.maxBytes;
+                            const oldSizeExpr = doc.size;
                             doc.getMaxBytes().then((v) => {
-                                if (oldSize !== v) {
+                                if ((oldSize !== v) || (oldSizeExpr !== doc.size)) {
                                     // Do it the lazy way for now.
                                     this.updateHtmlForInit();
                                 } else {
@@ -873,14 +875,14 @@ export class MemViewPanelProvider implements vscode.WebviewViewProvider, vscode.
                             return;
                         }
                     }
-                    vscode.window.showInformationMessage(`Memory View: Expression '${expr}' evaluated to ${res} which is not a constant`);
+                    vscode.window.showErrorMessage(`Memory View: Expression '${expr}' evaluated to ${res} which is not a constant`);
                     reject(new Error(`Expression '${expr}' failed to evaluate to a proper pointer value. Result: '${res}'`));
                 } else {
-                    vscode.window.showInformationMessage(`Memory View: Failed to evaluate expression '${expr}'`);
+                    vscode.window.showErrorMessage(`Memory View: Failed to evaluate expression '${expr}'`);
                     reject(new Error(`Expression '${expr}' failed to yield a proper result. Got ${JSON.stringify(result)}`));
                 }
             }).then(undefined, e => {
-                vscode.window.showInformationMessage(`Memory View: Failed to evaluate expression '${expr}'`);
+                vscode.window.showErrorMessage(`Memory View: Failed to evaluate expression '${expr}'`);
                 reject(new Error(`Expression '${expr}' threw an error. ${JSON.stringify(e)}`));
             });
         });
